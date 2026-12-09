@@ -1,0 +1,183 @@
+import pygame # this code will allow me to load the game library and create a game window and handle keyboard inputs, draw shapes, and detect collisions
+import random # This allows me to use python random module and choose which invader fires next at random
+ 
+ # Game Settings
+width = 500
+height = 500
+background = (10, 12, 24)
+player_colour = (80, 220, 140)
+invader_colour = (200, 100, 255)
+barrier_colour = (60, 200, 100)
+player_bullet_colour = (0, 0, 255)
+Invader_bullet_colour = (255,0,0)
+
+# these variables have been assigned the values which will demonstrate how the game will appear. width and height store the value of the game screen. from backgrouncd to invader_bullet_colour  these variables store RGB colour tuples for every element as per the requirment i have chosen (60,200,100)
+ 
+pygame.init() # this code will initailize all python modules before the game uses them. 
+ 
+screen = pygame.display.set_mode((width, height)) # this code taken from the minimal loop allows me to display the surface we draw onto using the stored values for the associated variables
+pygame.display.set_caption("Nimz Space Invader Pygame Assignmnet") # sets the title at the top of the game window. 
+clock = pygame.time.Clock() #this code will create a clock that will lock the game speed  to 60 frames per second
+
+# The 4 Barriers 
+barrier_1 = pygame.Rect(50, 200, 60, 35)
+barrier_2 = pygame.Rect(160, 250, 60, 35)
+barrier_3 = pygame.Rect(280, 200, 60, 35)
+barrier_4 = pygame.Rect(390, 250, 60, 35)
+barriers = [barrier_1, barrier_2, barrier_3, barrier_4]
+
+# Creates four rectangular hitboxes for the four green barriers across the middle of the screen and then Groups all four barrier rectangles into a single Python list so we can loop through them together for collisions and drawing instead of repeating code four times.
+
+# Player  
+
+player = pygame.Rect (225, 400, 50,15) 
+
+# this code creates the test player ship
+
+# Invaders
+invader_1 =pygame.Rect (100, 50, 30, 30)
+invader_2 =pygame.Rect (235, 50, 30, 30)
+invader_3 =pygame.Rect (400, 50, 30, 30)
+invaders = [invader_1, invader_2, invader_3]
+
+# creates 3 invaders at the top of the screen
+
+# Bullets
+
+bullet_width = 5
+bullet_height = 10
+player_bullet_speed = 5
+invader_bullet_speed = -10
+
+# Defines the size  and vertical speeds for bullets. player_bullet_speed is 5 , and invader_bullet_speed is -10 subtracted from y so subtracting a negative moves bullets down at +10px per frame.
+
+
+player_bullets = []
+invader_bullets = []
+invader_timer = 0
+
+
+
+running = True
+
+# this set of variables are Empty lists that dynamically hold active bullet. and counts the number of frames controlling invader fire rate
+
+# Game Loop
+ 
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+# Runs 60 times every second until the player closes the window. and Checks all user input events in the current frame; clicking the window close button sets running = False to exit cleanly.
+
+# Player Inputs
+
+# Player shooting only while alive
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and player.width and player.height > 0:   # I used this code to ensure that the player can not move anymore once the player has been defeated
+                bullet = pygame.Rect(player.centerx - 2, player.top, bullet_width, bullet_height,)
+                player_bullets.append(bullet)           # Detects when the Spacebar (K_SPACE) is pressed and checks that the player still has width and height greater than 0 (is still alive) and Spawns a new bullet Rect at the top-center of the player (player.centerx - 2, player.top) and appends it to player_bullets.                 
+
+# Player Movement
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] and player.left > 0 :
+        player.x -=5 
+    if keys [pygame.K_RIGHT] and player.right < width:
+        player.x +=5
+
+# Checks if the Left or Right arrow keys are currently held down and moves player.x by 5 pixels per frame, while player.left > 0 and player.right < width keep the player inside the screen boundaries.
+
+
+# Player Bullet Behaviour
+
+    for bullet in player_bullets [:]:
+        bullet.y -= player_bullet_speed
+        if bullet.bottom < 0:
+            player_bullets.remove(bullet)
+
+# Loops over a shallow copy player_bullets[:] (so removing items mid-loop is safe), moves each blue bullet upward (-= 5), and deletes it once it leaves the top of the screen (bullet.bottom < 0).
+
+# Invader Shooting Timer
+
+
+        invader_timer += 1
+    
+    if invader_timer >= 60:
+              invader_timer = 0
+              shooter = random.choice(invaders)
+              bullet = pygame.Rect(shooter.centerx - 2, shooter.bottom, bullet_width, bullet_height,)
+              invader_bullets.append(bullet)
+         
+
+                   
+    # Increments invader_timer until it reaches 60 (about 1 second at 60 FPS), resets the timer to 0, picks a random invader from invaders using random.choice(invaders), spawns a red bullet at shooter.bottom, and adds it to invader_bullets
+    
+        
+
+
+# Invader Bullet Behvaiour
+
+    for bullet in invader_bullets[:]:
+        bullet.y -= invader_bullet_speed
+        if bullet.top > height:
+            invader_bullets.remove(bullet)
+
+#            Moves each red invader bullet downward (bullet.y -= -10, which adds +10) and removes it once it passes the bottom edge (bullet.top > height).
+
+# Bullet Collision Behaviour
+    for bullet in player_bullets + invader_bullets :
+        for barrier in barriers:
+            if bullet.colliderect(barrier):
+                        barrier.height = max(0, barrier.height -2)
+                        barrier.width = max(0, barrier.width -2)
+                        if bullet in player_bullets:
+                            player_bullets.remove(bullet)
+                        if bullet in invader_bullets:
+                            invader_bullets.remove(bullet)
+                        elif invader.height and invader.width == 0:
+                            invaders.remove(invader)
+                            break
+        for invader in invaders:
+            if bullet in player_bullets and bullet.colliderect(invader):
+                        invader.height = max(0, invader.height -10)
+                        invader.width = max(0, invader.width -10)
+                        if bullet in player_bullets:
+                            player_bullets.remove(bullet)
+                            break
+        if bullet in invader_bullets and bullet.colliderect (player):
+             player.width = max(0, player.width -5)      
+             player.height = max(0, player.height -5)
+
+
+# Combines player_bullets + invader_bullets into a single loop so both player and invader bullets are checked against every barrier in barriers. bullet.colliderect(barrier): Built-in Pygame rectangle intersection check—returns True the moment a bullet overlaps a barrier. barrier.height = max(0, barrier.height - 2) and barrier.width = max(0, barrier.width - 2): Shrinks the barrier by 2 pixels in both dimensions on every hit, using max(0, ...) so the dimensions never go below zero into negative numbers. Removes the bullet from whichever list (player_bullets or invader_bullets) it belonged to so one bullet only damages the barrier once.
+# Checks if a player bullet hits an invader (shrinking the invader by 10px and removing the bullet) or if an invader bullet hits the player (shrinking the player by 5px).         
+
+
+    screen.fill(background)
+    pygame.draw.rect(screen, player_colour, player)
+    for barrier in barriers:
+        pygame.draw.rect(screen, barrier_colour, barrier)
+    for invader in invaders:
+        pygame.draw.rect(screen, invader_colour, invader)
+    for bullet in player_bullets:
+        pygame.draw.rect(screen, player_bullet_colour, bullet)
+    for bullet in invader_bullets:
+        pygame.draw.rect(screen, Invader_bullet_colour, bullet)
+    pygame.display.flip()
+ 
+    clock.tick(60)
+
+
+# screen.fill(background): Clears the previous frame with the dark navy background so moving objects don't leave trails.
+
+#pygame.draw.rect(...): Draws the player, all four diminishing green barriers, the invaders, and both sets of bullets at their updated positions and sizes.
+
+#pygame.display.flip(): Updates the visible screen with everything drawn in this frame.
+
+#clock.tick(60): Caps the loop at 60 FPS for consistent game speed across computers.
+
+#pygame.quit(): Shuts down Pygame cleanly once running becomes False.
+ 
+# pygame.quit()
